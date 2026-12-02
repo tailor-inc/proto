@@ -67,19 +67,8 @@ message ListWorkspacesRequest {
   string page_token = 1;
   uint32 page_size = 2;
   PageDirection page_direction = 3;
-  View view = 4 [
-    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
-    (buf.validate.field).enum = {
-      defined_only: true
-      not_in: [0]
-    }
-  ];
-
-  enum View {
-    VIEW_UNSPECIFIED = 0;
-    VIEW_ALL = 1;
-    VIEW_PERSONAL = 2;
-  }
+  reserved 4;
+  reserved "view";
 }
 message ListWorkspacesResponse {
   repeated Workspace workspaces = 1;
