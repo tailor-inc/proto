@@ -115,8 +115,10 @@ message WorkflowJobFunctionExecutionPolicy {
 }
 
 message WorkflowJobExecution {
+  reserved 2;
+  reserved "stacked_job_name";
+
   string id = 1;
-  string stacked_job_name = 2;
   Status status = 3;
   enum Status {
     STATUS_UNSPECIFIED = 0;

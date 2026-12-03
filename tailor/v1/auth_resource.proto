@@ -73,6 +73,11 @@ message UserProfileProviderConfig {
     }
   }
   message TailorDBProviderConfig {
+    option (buf.validate.message).cel = {
+      id: "trait_and_attribute_names_are_disjoint"
+      message: "a name cannot be declared in both attribute_map and traits"
+      expression: "this.traits.all(name, !(name in this.attribute_map))"
+    };
     string namespace = 1 [(buf.validate.field).string.pattern = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"];
     string type = 2 [(buf.validate.field).string.pattern = "^[A-Z][a-zA-Z0-9]{0,62}$"];
     string username_field = 3;
@@ -81,6 +86,53 @@ message UserProfileProviderConfig {
     map<string, string> attribute_map = 6 [(buf.validate.field).map.keys = {
       string: {pattern: "^[a-z][0-9a-zA-Z]{0,62}$"}
     }];
+    // traits declares user values derived by walking a relationship path from the user type.
+    // Conditions reference traits and attributes alike as `{user: "<name>"}`, so a name declared
+    // here must not also appear in attribute_map.
+    map<string, TailorDBTrait> traits = 7 [(buf.validate.field).map.keys = {
+      string: {pattern: "^[a-z][0-9a-zA-Z]{0,62}$"}
+    }];
+    // trait_types names the TailorDB types the trait walks cross, other than type, so a
+    // declarative client has a reference that orders those types before this config. When set
+    // it must match exactly what the walks cross. Empty means unchecked.
+    repeated string trait_types = 8 [(buf.validate.field).repeated = {
+      unique: true
+      items: {
+        string: {pattern: "^[A-Z][a-zA-Z0-9]{0,62}$"}
+      }
+    }];
+  }
+
+  // TailorDBTrait declares one derived user value. Exactly one of via or exists selects how
+  // the value is derived.
+  message TailorDBTrait {
+    option (buf.validate.message).cel = {
+      id: "trait_declares_exactly_one_form"
+      message: "a trait must declare exactly one of via or exists"
+      expression: "(size(this.via) > 0) != (size(this.exists) > 0)"
+    };
+    option (buf.validate.message).cel = {
+      id: "flatten_requires_via"
+      message: "flatten expands the value a via resolves to, so it cannot be set on exists"
+      expression: "!this.flatten || size(this.via) > 0"
+    };
+    // via is the relationship names to walk from the user type, ending in the field holding
+    // the value (e.g. ["supplierUsers", "supplierId"] resolves the suppliers a user belongs
+    // to). A single segment reads a field of the user record itself.
+    repeated string via = 1 [
+      (buf.validate.field).repeated.max_items = 5,
+      (buf.validate.field).repeated.items.string = {pattern: "^[a-z][0-9a-zA-Z]{0,62}$"}
+    ];
+    // exists is the relationship names to walk; the trait holds for a user the walk reaches
+    // any record from (e.g. ["buyerUsers"] is true for users with a buyer membership). Both
+    // forms cross at most 4 relationships.
+    repeated string exists = 2 [
+      (buf.validate.field).repeated.max_items = 4,
+      (buf.validate.field).repeated.items.string = {pattern: "^[a-z][0-9a-zA-Z]{0,62}$"}
+    ];
+    // flatten expands an array-valued terminal into one value per element, rather than
+    // treating the array as a single value.
+    bool flatten = 3;
   }
 }
 
