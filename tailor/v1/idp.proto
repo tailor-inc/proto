@@ -111,3 +111,12 @@ message DeleteIdPClientRequest {
   string name = 3 [(buf.validate.field).string.pattern = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"];
 }
 message DeleteIdPClientResponse {}
+
+message RotateIdPClientSecretRequest {
+  string workspace_id = 1 [(buf.validate.field).string.uuid = true];
+  string namespace_name = 2 [(buf.validate.field).string.pattern = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"];
+  string name = 3 [(buf.validate.field).string.pattern = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"];
+}
+message RotateIdPClientSecretResponse {
+  IdPClient client = 1;
+}

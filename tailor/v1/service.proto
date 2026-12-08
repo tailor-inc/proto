@@ -1879,6 +1879,18 @@ service OperatorService {
   // - NotFound: client does not exist or can not be accessed
   rpc DeleteIdPClient(DeleteIdPClientRequest) returns (DeleteIdPClientResponse) {}
 
+  // RotateIdPClientSecret replaces the client secret of the client, keeping its
+  // client_id. The response carries the new client_secret. The old secret is
+  // rejected once the rotation commits, so every place that holds a copy of it,
+  // such as the secret an auth IdP config reads, has to be updated with the new
+  // one. Tokens already issued to the client are not revoked.
+  //
+  // [Errors]
+  // - Unauthenticated: token is missing, expired, or invalid
+  // - InvalidArgument: request is invalid
+  // - NotFound: workspace, idp namespace or client does not exist or can not be accessed
+  rpc RotateIdPClientSecret(RotateIdPClientSecretRequest) returns (RotateIdPClientSecretResponse) {}
+
   // GetIdPClient gets the client for the idp namespace.
   //
   // [Errors]
