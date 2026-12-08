@@ -1534,6 +1534,14 @@ service OperatorService {
   // UpdateAuthMachineUser updates a machine user.
   rpc UpdateAuthMachineUser(UpdateAuthMachineUserRequest) returns (UpdateAuthMachineUserResponse) {}
 
+  // RotateAuthMachineUserClientSecret replaces the client secret of a machine
+  // user, keeping its client_id, and revokes the access tokens issued to it.
+  // Requests made with a previously issued access token may still succeed for
+  // a few minutes. The response carries the new client_secret.
+  // Returns NotFound when the workspace, the auth namespace or the machine user
+  // does not exist.
+  rpc RotateAuthMachineUserClientSecret(RotateAuthMachineUserClientSecretRequest) returns (RotateAuthMachineUserClientSecretResponse) {}
+
   // DeleteAuthMachineUser deletes a machine user.
   rpc DeleteAuthMachineUser(DeleteAuthMachineUserRequest) returns (DeleteAuthMachineUserResponse) {}
 
@@ -2442,6 +2450,18 @@ service OperatorService {
   // - PermissionDenied: no permission to update machine user on the parent resource
   // - NotFound: machine user does not exist
   rpc UpdateControlplaneMachineUser(UpdateControlplaneMachineUserRequest) returns (UpdateControlplaneMachineUserResponse) {}
+
+  // RotateControlplaneMachineUserClientSecret replaces the client secret of a Controlplane Machine User,
+  // keeping its client_id, and revokes the access tokens issued to it.
+  // The response carries the new client_secret.
+  // Requests made with a previously issued access token may still succeed for a few minutes.
+  //
+  // [Errors]
+  // - Unauthenticated: token is missing, expired, or invalid
+  // - InvalidArgument: request is invalid
+  // - PermissionDenied: no permission to update machine user on the parent resource
+  // - NotFound: machine user does not exist
+  rpc RotateControlplaneMachineUserClientSecret(RotateControlplaneMachineUserClientSecretRequest) returns (RotateControlplaneMachineUserClientSecretResponse) {}
 
   // GetControlplaneMachineUser returns a Controlplane Machine User.
   //
