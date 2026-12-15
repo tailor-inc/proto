@@ -34,6 +34,23 @@ message ExecutorExecutor {
   bool disabled = 7;
 }
 
+// ExecutorExecutorSummary is the projection of ExecutorExecutor returned by
+// ListExecutorExecutors. Field tags are aligned with ExecutorExecutor so either
+// message decodes the other on the wire. `target_config` (tag 6) is omitted
+// because it carries the inline function script, which has no size bound;
+// callers that need it must use GetExecutorExecutor.
+message ExecutorExecutorSummary {
+  string name = 1;
+  string description = 2;
+  ExecutorTriggerType trigger_type = 3;
+  ExecutorTriggerConfig trigger_config = 4;
+  ExecutorTargetType target_type = 5;
+  bool disabled = 7;
+
+  reserved 6;
+  reserved "target_config";
+}
+
 enum ExecutorTriggerType {
   EXECUTOR_TRIGGER_TYPE_UNSPECIFIED = 0;
   EXECUTOR_TRIGGER_TYPE_SCHEDULE = 1;

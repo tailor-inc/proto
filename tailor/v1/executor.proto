@@ -45,7 +45,7 @@ message ListExecutorExecutorsRequest {
 }
 
 message ListExecutorExecutorsResponse {
-  repeated ExecutorExecutor executors = 1;
+  repeated ExecutorExecutorSummary executors = 1;
   string next_page_token = 2;
   int64 total_count = 3;
 }

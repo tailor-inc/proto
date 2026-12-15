@@ -785,6 +785,9 @@ service OperatorService {
   //   existing records contain null values for it. The error carries a
   //   google.rpc.PreconditionFailure detail with violation type
   //   "REQUIRED_FIELD_HAS_NULL_VALUES" and the field name as subject.
+  //   Likewise, a field cannot lose an enum value that existing records still hold. The error
+  //   carries a google.rpc.PreconditionFailure detail with violation type
+  //   "ENUM_VALUE_IN_USE" and the field name as subject.
   // - Aborted: another apply changed the type while this one was running; apply again
   rpc UpdateTailorDBType(UpdateTailorDBTypeRequest) returns (UpdateTailorDBTypeResponse) {}
 
@@ -1210,7 +1213,8 @@ service OperatorService {
   // - NotFound: executor executor does not exist or can not be accessed
   rpc DeleteExecutorExecutor(DeleteExecutorExecutorRequest) returns (DeleteExecutorExecutorResponse) {}
 
-  // ListExecutorExecutors returns executor executors.
+  // ListExecutorExecutors returns executor executors without target_config.
+  // Use GetExecutorExecutor to fetch the target config of an executor.
   //
   // [Errors]
   // - Unauthenticated: token is missing, expired, or invalid

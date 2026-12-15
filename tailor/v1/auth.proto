@@ -432,6 +432,15 @@ message RegisterAuthConnectionSessionRequest {
   string access_token = 3;
   string refresh_token = 4;
   google.protobuf.Timestamp expires_at = 5;
+  // Scopes requested in the authorization request that issued these tokens. When set,
+  // they replace the connection's requested_scopes; when empty, the stored scopes are kept.
+  repeated string scopes = 6 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.string.min_len = 1,
+    (buf.validate.field).repeated.items.string.max_len = 256,
+    // scope-token per RFC 6749 section 3.3: printable ASCII except space, '"' and '\\'.
+    (buf.validate.field).repeated.items.string.pattern = "^[\\x21\\x23-\\x5B\\x5D-\\x7E]+$"
+  ];
 }
 message RegisterAuthConnectionSessionResponse {}
 
@@ -440,6 +449,16 @@ message ExchangeAuthConnectionAuthorizationCodeRequest {
   string connection_name = 2 [(buf.validate.field).string.pattern = "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"];
   string authorization_code = 3 [(buf.validate.field).string.min_len = 1];
   string redirect_uri = 4 [(buf.validate.field).string.min_len = 1];
+  // Scopes requested in the authorization request that issued this code. When empty, the
+  // scope returned in the token response is used instead; when both are empty, the
+  // connection's stored requested_scopes are kept.
+  repeated string scopes = 5 [
+    (buf.validate.field).repeated.max_items = 100,
+    (buf.validate.field).repeated.items.string.min_len = 1,
+    (buf.validate.field).repeated.items.string.max_len = 256,
+    // scope-token per RFC 6749 section 3.3: printable ASCII except space, '"' and '\\'.
+    (buf.validate.field).repeated.items.string.pattern = "^[\\x21\\x23-\\x5B\\x5D-\\x7E]+$"
+  ];
 }
 message ExchangeAuthConnectionAuthorizationCodeResponse {}
 

@@ -330,6 +330,14 @@ message AuthConnection {
     STATUS_AUTHORIZED = 2;
   }
   Status status = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Scopes requested by the last successful authorization (code exchange or session
+  // registration), so a client can request the same scopes when it re-authorizes the
+  // connection. These are the requested scopes, not necessarily the granted ones: a user
+  // may drop some of them on the consent screen. Kept across revoke.
+  // - When the requested scopes are unknown (a code exchange without scopes), the scope
+  //   returned in the token response (the granted scopes) is recorded instead.
+  // - An authorization that reports no scopes at all keeps the previous value.
+  repeated string requested_scopes = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Auth OAuth2 Client ------------------------------------------------
